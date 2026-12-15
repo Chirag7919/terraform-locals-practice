@@ -71,6 +71,23 @@ stages:
         workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
         environmentServiceNameAzureRM: 'Pay-As-You-Go (36acc020-70d9-4256-b01b-f8395250115f)'
 
+  - job: DockerBuildPush
+    displayName: Docker Build and Push
+    dependsOn: TerraformApply
+    condition: succeeded()
+
+    steps:
+    - checkout: self
+
+    - task: Docker@2
+      displayName: Build and Push Docker Image
+      inputs:
+        command: 'buildAndPush'
+        repository: 'chirag-app'
+        Dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
+        tags: |
+          $(Build.BuildId)
+
 
 
 
